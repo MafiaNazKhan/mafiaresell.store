@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Place Order - Mafia Store</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-black text-white flex items-center justify-center min-h-screen">
+  <div class="bg-gray-900 p-6 rounded-2xl w-full max-w-md shadow-xl">
+    <h2 class="text-2xl font-bold mb-4 text-center">🛒 Place Your Order</h2>
+
+    <form id="orderForm" class="space-y-3">
+      <!-- Auto-Filled Fields -->
+      <div>
+        <label>Product Name</label>
+        <input id="productName" name="product_name" readonly class="w-full p-2 rounded text-black">
+      </div>
+      <div>
+        <label>Price (Rs)</label>
+        <input id="productPrice" name="product_price" readonly class="w-full p-2 rounded text-black">
+      </div>
+      <div>
+        <label>Product URL</label>
+        <input id="productURL" name="product_url" readonly class="w-full p-2 rounded text-black">
+      </div>
+
+      <!-- User Input Fields -->
+      <div><input name="name" placeholder="Full Name" class="w-full p-2 rounded text-black" required></div>
+      <div><input name="father_name" placeholder="Father / Husband Name" class="w-full p-2 rounded text-black" required></div>
+      <div><input name="country" placeholder="Country" class="w-full p-2 rounded text-black" required></div>
+      <div><input name="province" placeholder="Province / State" class="w-full p-2 rounded text-black" required></div>
+      <div><input name="city" placeholder="City" class="w-full p-2 rounded text-black" required></div>
+      <div><input name="address" placeholder="Complete Address" class="w-full p-2 rounded text-black" required></div>
+      <div><input name="mobile" placeholder="Mobile Number" class="w-full p-2 rounded text-black" required></div>
+
+      <button type="submit" class="bg-pink-600 hover:bg-pink-700 w-full py-2 rounded font-bold">Submit Order</button>
+    </form>
+
+    <p id="message" class="text-center mt-3 text-green-400 hidden">Order submitted successfully! 🎉</p>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+    const supabaseUrl = 'YOUR_SUPABASE_URL';
+    const supabaseKey = 'YOUR_SUPABASE_ANON_KEY';
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    // Auto-fill product data
+    const params = new URLSearchParams(window.location.search);
+    document.getElementById('productName').value = params.get('product') || '';
+    document.getElementById('productPrice').value = params.get('price') || '';
+    document.getElementById('productURL').value = window.location.href;
+
+    // Submit order to Supabase
+    document.getElementById('orderForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData);
+
+      const { error } = await supabase.from('orders').insert([data]);
+      if (error) {
+        alert('Error: ' + error.message);
+      } else {
+        document.getElementById('message').classList.remove('hidden');
+        e.target.reset();
+      }
+    });
+  </script>
+</body>
+</html>
